@@ -1,0 +1,359 @@
+/* ==================================================
+   Base Styles
+   ================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f5f3ee;
+    color: #2d2d2d;
+}
+
+.wrapper {
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* ==================================================
+   Header and Navigation
+   ================================================== */
+
+.site-header {
+    background-color: #2f4f4f;
+    color: white;
+    padding: 1.25rem 0;
+}
+
+.site-header .wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.site-header h1 {
+    margin: 0;
+}
+
+.site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-user {
+    white-space: nowrap;
+}
+
+.site-header h1 a,
+.site-header nav a {
+    color: white;
+    text-decoration: none;
+}
+
+.site-header nav a:hover {
+    text-decoration: underline;
+}
+
+/* ==================================================
+   Home Page
+   ================================================== */
+
+.hero {
+    padding: 4rem 0 2rem;
+    text-align: center;
+}
+
+.hero h2 {
+    font-size: 2rem;
+    margin: 0 0 1.5rem;
+}
+
+.hero p {
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.7;
+    text-align: left;
+}
+
+.hero .user-welcome {
+    margin-bottom: 1rem;
+}
+
+.features {
+    padding-bottom: 4rem;
+}
+
+.features > h2 {
+    text-align: center;
+}
+
+.feature-grid {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.feature-card {
+    flex: 1;
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card h3 {
+    margin-top: 0;
+}
+
+
+/* ==================================================
+   Book Search and Cards
+   ================================================== */
+
+.book-search {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 650px;
+    margin: 0 auto 3rem;
+}
+
+.book-search input {
+    flex: 1;
+    padding: 0.8rem;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+}
+
+.book-search button,
+.book-card button {
+    padding: 0.8rem 1rem;
+    border: none;
+    background-color: #2f4f4f;
+    color: white;
+    cursor: pointer;
+}
+
+.book-search button {
+    border-radius: 6px;
+}
+
+.featured-books {
+    padding: 1rem 0 4rem;
+}
+
+.featured-books h2 {
+    text-align: center;
+    margin: 0 0 1.25rem;
+}
+
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 270px);
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 0;
+}
+
+.book-card {
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    padding: 1.25rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.book-cover,
+.cover-placeholder {
+    width: 170px;
+    aspect-ratio: 2 / 3;
+    margin: 0 auto 1rem;
+}
+
+.book-cover {
+    display: block;
+    object-fit: contain;
+}
+
+.cover-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ddd;
+    color: #666;
+}
+
+.book-view-link {
+    margin-top: auto;
+}
+
+.add-book-form {
+    margin-top: 0.75rem;
+}
+
+.add-book-form button {
+    width: 100%;
+    border-radius: 6px;
+}
+
+/* ==================================================
+   Authentication
+   ================================================== */
+
+.auth-section {
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 2rem;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.auth-card h2 {
+    margin: 0 0 0.75rem;
+    text-align: center;
+}
+
+.auth-intro {
+    margin: 0 0 2rem;
+    text-align: center;
+    line-height: 1.5;
+    color: #555;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.form-group label {
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.form-group input:focus {
+    outline: 2px solid #2f4f4f;
+    outline-offset: 1px;
+}
+
+.auth-button {
+    display: block;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #2f4f4f;
+    color: white;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-button:hover {
+    background-color: #243e3e;
+}
+
+.auth-link {
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.auth-link a,
+.secondary-link {
+    color: #2f4f4f;
+}
+
+.auth-error,
+.auth-success {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: 4px;
+}
+
+.auth-error {
+    border: 1px solid #c98b8b;
+    background-color: #f9eeee;
+    color: #7a2929;
+}
+
+.auth-success {
+    border: 1px solid #8fa9a0;
+    background-color: #eef5f2;
+    color: #2f4f4f;
+}
+
+.logout-card {
+    text-align: center;
+}
+
+.logout-card .auth-button {
+    margin-bottom: 1rem;
+}
+
+.secondary-link {
+    display: inline-block;
+}
+
+.dev-link {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.dev-link a {
+    color: inherit;
+}
+
+.nav-disabled {
+    pointer-events: none;
+    cursor: default;
+}
+
+/* ==================================================
+   Footer
+   ================================================== */
+
+.site-footer {
+    width: 90%;
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding: 1rem 0;
+    border-top: 1px solid #c9c9c9;
+    text-align: center;
+    color: #666;
+}
+
+.site-footer p {
+    margin: 0;
+    font-size: 0.9rem;
+}
