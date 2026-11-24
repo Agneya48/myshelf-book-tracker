@@ -58,6 +58,8 @@ $libraryBooks = $stmt->fetchAll();
     <title>My Library | MyShelf</title>
 
     <link rel="stylesheet" href="styles.css">
+
+    <script src="js/library-actions.js" defer></script>
 </head>
 
 <body>
@@ -148,6 +150,20 @@ $libraryBooks = $stmt->fetchAll();
                                target="_blank"
                                rel="noopener noreferrer">View on Open Library</a>
                         <?php endif; ?>
+
+                        <form class="remove-book-form"
+                              action="actions/remove-book.php"
+                              method="post"
+                              data-title="<?= htmlspecialchars($book['title'], ENT_QUOTES) ?>">
+                            <input type="hidden"
+                                   name="user_book_id"
+                                   value="<?= (int) $book['user_book_id'] ?>">
+
+                            <button class="remove-book-button"
+                                    type="submit">
+                                Remove from Library
+                            </button>
+                        </form>
 
                     </article>
 

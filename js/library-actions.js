@@ -34,9 +34,10 @@ document.addEventListener("submit", function (event) {
  * @param {HTMLFormElement} form
  */
 async function addBookToLibrary(form) {
+
     // Search inside the specific form that was submitted for its submit button
     const button = form.querySelector('button[type="submit"]');
-    // Defensive programming, do nothing if somehow not a button
+
     if (!button) {
         return;
     }
@@ -88,8 +89,6 @@ async function addBookToLibrary(form) {
 
         button.classList.add("book-added");
 
-        status.textContent = data.message || "";
-
     } catch (error) {
         console.error(
             "MyShelf add-book request failed:",
@@ -105,7 +104,7 @@ async function addBookToLibrary(form) {
 }
 
 /**
- * Helper, Finds or creates the status message associated with an add form.
+ * Finds or creates the status message associated with an add form.
  *
  * @param {HTMLFormElement} form
  * @returns {HTMLElement}
@@ -130,3 +129,33 @@ function getAddBookStatus(form) {
 
     return status;
 }
+
+
+// ============================================================
+// Remove from Library
+// ============================================================
+
+/*
+ * Ask for confirmation before allowing a Remove from Library
+ * form to submit and permanently remove the user's library record.
+ *
+ * Ideally, should be updated with a custom confirmation dialogue,
+ * though window.confirm() is more than functional for a prototype.
+ */
+document.addEventListener("submit", function (event) {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement) ||
+        !form.classList.contains("remove-book-form")) {
+
+        return;
+    }
+
+    const title = form.dataset.title || "this book";
+
+    const confirmed = window.confirm('Remove "' + title + '" from your library?');
+
+    if (!confirmed) {
+        event.preventDefault();
+    }
+});
