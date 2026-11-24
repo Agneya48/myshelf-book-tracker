@@ -2,6 +2,7 @@
 
 /**
  *  Configure the database credentials to match your specific database
+ *  and rename "database.php"
  */
 
 return [

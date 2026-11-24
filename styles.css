@@ -274,19 +274,192 @@ body {
     color: #666;
 }
 
-.remove-book-form {
+.library-book-actions {
+    display: flex;
+    gap: 0.75rem;
     margin-top: 0.75rem;
 }
 
+.library-book-actions .remove-book-form {
+    flex: 1;
+    margin-top: 0;
+}
+
+.edit-book-button,
 .remove-book-button {
     width: 100%;
+    padding: 0.7rem 1rem;
+    border: none;
     border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.library-book-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.library-book-actions .remove-book-form {
+    margin: 0;
+}
+
+.edit-book-button,
+.remove-book-button {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.edit-book-button {
+    background-color: #2f4f4f;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+}
+
+.remove-book-button {
     background-color: #7a3f3f;
+    color: white;
+}
+
+.edit-book-button:hover {
+    background-color: #243e3e;
+}
+
+.remove-book-form {
+    margin-top: 0.75rem;
 }
 
 .remove-book-button:hover {
     background-color: #633232;
 }
+
+
+/* ==================================================
+   Edit Book Page
+   ================================================== */
+
+.edit-book-section {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 0 4rem;
+}
+
+.edit-book-card {
+    width: 100%;
+    max-width: 660px;
+    padding: 2rem;
+    background-color: #f1eee8;
+    border: 1px solid #d6d0c6;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.edit-book-card > h2 {
+    margin: 0 0 2.5rem;
+    text-align: center;
+}
+
+.edit-book-content {
+    display: grid;
+    grid-template-columns: 210px 300px;
+    gap: 2rem;
+    justify-content: center;
+    align-items: start;
+}
+
+.edit-book-cover {
+    display: flex;
+    justify-content: center;
+}
+
+.edit-book-cover .book-cover,
+.edit-book-cover .cover-placeholder {
+    width: 210px;
+    margin: 0;
+}
+
+.edit-book-details {
+    min-width: 0;
+}
+
+.edit-book-heading {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.edit-book-heading h3 {
+    margin: 0 0 0.35rem;
+    overflow-wrap: break-word;
+}
+
+.edit-book-heading p {
+    margin: 0;
+    color: #555;
+}
+
+.edit-book-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.edit-book-form select,
+.edit-book-form textarea {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background-color: white;
+    font: inherit;
+}
+
+.edit-book-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.edit-book-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.edit-save-button {
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #2f4f4f;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+.edit-save-button:hover {
+    background-color: #243e3e;
+}
+
+.edit-cancel-link {
+    display: inline-block;
+    padding: 0.8rem 1rem;
+    border: 1px solid #2f4f4f;
+    border-radius: 6px;
+    color: #2f4f4f;
+    text-decoration: none;
+    text-align: center;
+}
+
+.edit-cancel-link:hover {
+    background-color: #e3e0d9;
+}
+
 
 /* ==================================================
    Authentication

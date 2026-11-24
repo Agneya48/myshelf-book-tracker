@@ -151,19 +151,28 @@ $libraryBooks = $stmt->fetchAll();
                                rel="noopener noreferrer">View on Open Library</a>
                         <?php endif; ?>
 
-                        <form class="remove-book-form"
-                              action="actions/remove-book.php"
-                              method="post"
-                              data-title="<?= htmlspecialchars($book['title'], ENT_QUOTES) ?>">
-                            <input type="hidden"
-                                   name="user_book_id"
-                                   value="<?= (int) $book['user_book_id'] ?>">
+                        <div class="library-book-actions">
 
-                            <button class="remove-book-button"
-                                    type="submit">
-                                Remove from Library
-                            </button>
-                        </form>
+                            <a class="edit-book-button"
+                               href="edit-book.php?id=<?= (int) $book['user_book_id'] ?>">
+                                Edit
+                            </a>
+
+                            <form class="remove-book-form"
+                                  action="actions/remove-book.php"
+                                  method="post"
+                                  data-title="<?= htmlspecialchars($book['title'], ENT_QUOTES) ?>">
+                                <input type="hidden"
+                                       name="user_book_id"
+                                       value="<?= (int) $book['user_book_id'] ?>">
+
+                                <button class="remove-book-button"
+                                        type="submit">
+                                    Remove
+                                </button>
+                            </form>
+
+                        </div>
 
                     </article>
 
