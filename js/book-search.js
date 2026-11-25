@@ -26,24 +26,17 @@ function initializeBookSearch(form) {
     const input = form.querySelector(".book-search-input");
 
     // Use the form's data attributes to find its result and pagination areas
-    const results = document.getElementById(
-        form.dataset.resultsId
-    );
-
-    const pagination = document.getElementById(
-        form.dataset.paginationId
-    );
-
-    const heading = document.getElementById(
-        form.dataset.headingId
-    );
+    const results = document.getElementById(form.dataset.resultsId);
+    const pagination = document.getElementById(form.dataset.paginationId);
+    const heading = document.getElementById(form.dataset.headingId);
 
     // Stop if the page is missing any required part of the search component
     if (!input || !results || !pagination) {
         return;
     }
 
-    // Keep the current search state together so pagination can reuse it.
+    // Keep the search component's state and settings together so they can
+    // be reused by searching, pagination, and book-card display functions.
     const state = {
         input: input,
         results: results,
@@ -52,7 +45,8 @@ function initializeBookSearch(form) {
         query: "",
         page: 1,
         limit: Number.parseInt(form.dataset.limit, 10) || 12, // Default pagination value: 12
-        maxPages: Number.parseInt(form.dataset.maxPages, 10) || 25 // Default max pages: 25
+        maxPages: Number.parseInt(form.dataset.maxPages, 10) || 25, // Default max pages: 25
+        isLoggedIn: form.dataset.loggedIn === "true" // converts back to boolean; True if "true", False if not
     };
 
     // Display page-supplied featured books when available.
@@ -60,7 +54,7 @@ function initializeBookSearch(form) {
         loadFeaturedBooks(form.dataset.featuredId);
 
     if (featuredBooks.length > 0) {
-        displayBooks(featuredBooks, state.results);
+        displayBooks(featuredBooks, state);
     }
 
     // Handle searches submitted by button click or Enter
@@ -188,7 +182,7 @@ async function searchBooks(state) {
             0
         );
 
-        displayBooks(books, state.results);
+        displayBooks(books, state);
 
         displayPagination(state, totalResults);
 
@@ -211,18 +205,20 @@ async function searchBooks(state) {
  * Displays a collection of books in the supplied container.
  *
  * @param {Array} books
- * @param {HTMLElement} results
+ * @param {Object} state - Current search component state and settings
  */
-function displayBooks(books, results) {
-    results.replaceChildren(); // clear everything in results container
+function displayBooks(books, state) {
+    state.results.replaceChildren(); // clear everything in results container
 
     if (books.length === 0) {
-        showSearchMessage(results, "No books were found.");
+        showSearchMessage(state.results, "No books were found.");
         return;
     }
 
     books.forEach(function (book) {
-        results.appendChild(createBookCard(book));
+        state.results.appendChild(
+            createBookCard(book, state.isLoggedIn)
+        );
     });
 }
 
@@ -230,9 +226,10 @@ function displayBooks(books, results) {
  * Creates a reusable book card from Open Library data.
  *
  * @param {Object} book
+ * @param {boolean} isLoggedIn
  * @returns {HTMLElement}
  */
-function createBookCard(book) {
+function createBookCard(book, isLoggedIn) {
     const card = document.createElement("article");
     card.classList.add("book-card");
 
@@ -282,9 +279,7 @@ function createBookCard(book) {
 
         viewLink.classList.add("book-view-link");
 
-        viewLink.href =
-            "https://openlibrary.org" +
-            workKey;
+        viewLink.href = "https://openlibrary.org" + workKey;
 
         // Open the external Open Library work page in a separate tab.
         viewLink.target = "_blank";
@@ -294,13 +289,13 @@ function createBookCard(book) {
 
         card.appendChild(viewLink);
 
-        // Add a form that can save this search result to the user's library.
         card.appendChild(
             createAddBookForm(
                 book,
                 workKey,
                 titleText,
-                authorText
+                authorText,
+                isLoggedIn
             )
         );
     }
@@ -320,13 +315,15 @@ function createBookCard(book) {
  * @param {string} workKey
  * @param {string} title
  * @param {string} author
+ * @param {boolean} isLoggedIn
  * @returns {HTMLFormElement}
  */
 function createAddBookForm(
     book,
     workKey,
     title,
-    author
+    author,
+    isLoggedIn
 ) {
     const form = document.createElement("form");
 
@@ -355,11 +352,21 @@ function createAddBookForm(
     );
 
     const button = document.createElement("button");
-    button.type = "submit";
-    button.textContent = "Add to My Library";
+
+    // Button text and function will change depending on login status
+    if (isLoggedIn) {
+        button.type = "submit";
+        button.textContent = "Add to My Library";
+    } else {
+        button.type = "button";
+        button.textContent = "Log In to Add";
+
+        button.addEventListener("click", function () {
+            window.location.href = "login.php";
+        });
+    }
 
     form.appendChild(button);
-
     return form;
 }
 

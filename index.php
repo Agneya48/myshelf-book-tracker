@@ -60,6 +60,7 @@ require_once __DIR__ . '/includes/auth.php';
               data-featured-id="featured-books-data"
               data-limit="12"
               data-max-pages="25"
+              data-logged-in="<?= isLoggedIn() ? 'true' :'false' // Show different text based on login status ?>"
               role="search">
             <input type="search"
                    class="book-search-input"
