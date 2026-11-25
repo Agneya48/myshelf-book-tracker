@@ -5,10 +5,7 @@
  *
  * Displays books saved by the current user along with their
  * reading status, rating, notes, and other library information.
- * (WIP, mostly just getting this workable for now to display database working.)
  *
- * Currently reuses CSS from the book search functionality, though with an added CSS class
- * if they later need slightly different styling.
  */
 
 require_once __DIR__ . '/includes/auth.php';

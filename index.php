@@ -4,7 +4,7 @@
  * Provides the main landing page for MyShelf.
  *
  * Displays introductory content, the current user's login status,
- * and a preview of the Open Library search functionality. (WIP)
+ * and a preview of the Open Library search functionality.
  */
 
 require_once __DIR__ . '/includes/auth.php';

@@ -20,9 +20,9 @@ function isLoggedIn(): bool
 }
 
 /**
- * Requires the current user to be loggin in, redirects to login if they are not
+ * Requires the current user to be logged in, redirects to login.php if they are not
  *
- * Optional manual loginPath for files in different directory than login.php
+ * Optional manual loginPath for files in a different directory than login.php
  * @param string $loginPath
  */
 function requireLogin(string $loginPath = 'login.php'): void

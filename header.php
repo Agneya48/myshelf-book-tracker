@@ -5,7 +5,7 @@
  * Displays navigation and account options based on the current
  * user's authentication status. (Login/Logout)
  *
- * Currently, the "Find Books" and "My Library" header links are disabled until those pages are properly implemented.
+ * Currently, the "Find Books" link is disabled until that page is properly implemented.
  */
 
 ?>

@@ -100,7 +100,7 @@ VALUES
         '/works/OL450063W',
         'Frankenstein',
         'Mary Shelley',
-        12356249,
+        8236223,
         1818
     ),
     (
