@@ -598,6 +598,163 @@ body {
     cursor: default;
 }
 
+
+/* ==================================================
+   Search Page
+   ================================================== */
+
+.search-page {
+    padding: 3rem 0;
+}
+
+.search-page-heading {
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    text-align: center;
+}
+
+.search-page-heading h2 {
+    margin: 0 0 0.75rem;
+}
+
+.search-page-heading p {
+    margin: 0;
+    color: #555;
+    line-height: 1.6;
+}
+
+.advanced-book-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    max-width: 850px;
+    margin: 0 auto 2.5rem;
+    padding: 1.5rem;
+
+    background-color: #f1eee8;
+    border: 1px solid #d6d0c6;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.search-primary-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.search-primary-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.8rem;
+    font: inherit;
+}
+
+.search-primary-row button {
+    padding: 0.8rem 1.4rem;
+    white-space: nowrap;
+}
+
+.search-filter-panel {
+    width: 100%;
+    padding-top: 1rem;
+    border-top: 1px solid #d6d0c6;
+}
+
+.search-filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.search-filter-header span {
+    font-weight: bold;
+}
+
+.search-filters {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1.2fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.search-filters .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.search-filters label {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.search-filters select,
+.search-filters input {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background-color: white;
+    font: inherit;
+}
+
+.advanced-book-search .clear-search-filters {
+    width: auto;
+    margin: 0;
+    padding: 0.25rem 0;
+    border: none;
+    background: transparent;
+    color: #2f4f4f;
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.advanced-book-search .clear-search-filters:hover {
+    background: transparent;
+    color: #1c3333;
+    text-decoration-thickness: 2px;
+}
+
+.search-results-header {
+    margin: 2rem 0 1.5rem;
+    text-align: center;
+}
+
+.search-results-header h2 {
+    margin: 0;
+}
+
+.search-result-count {
+    margin: 0.5rem 0 0;
+    color: #666;
+}
+
+@media (max-width: 700px) {
+
+    .search-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-primary-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 450px) {
+
+    .search-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 /* ==================================================
    Footer
    ================================================== */

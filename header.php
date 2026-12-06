@@ -18,7 +18,7 @@
 
         <nav>
             <a href="index.php">Home</a>
-            <a href="search.php" class="nav-disabled">Find Books</a>
+            <a href="search.php">Find Books</a>
 
             <?php // Only show 'My Library' and 'Log Out' if user is logged in ?>
             <?php if (isLoggedIn()): ?>
