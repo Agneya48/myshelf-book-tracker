@@ -29,6 +29,14 @@ function initializeBookSearch(form) {
     const results = document.getElementById(form.dataset.resultsId);
     const pagination = document.getElementById(form.dataset.paginationId);
     const heading = document.getElementById(form.dataset.headingId);
+    const count = document.getElementById(form.dataset.countId);
+
+    // Advanced search controls are optional because the homepage uses a simpler version of the search component.
+    const searchType = form.querySelector(".book-search-type");
+    const yearFrom = form.querySelector(".book-search-year-from");
+    const yearTo = form.querySelector(".book-search-year-to");
+    const sort = form.querySelector(".book-search-sort");
+    const clearFilters = form.querySelector(".clear-search-filters");
 
     // Stop if the page is missing any required part of the search component
     if (!input || !results || !pagination) {
@@ -42,6 +50,11 @@ function initializeBookSearch(form) {
         results: results,
         pagination: pagination,
         heading: heading,
+        count: count,
+        searchType: searchType,
+        yearFrom: yearFrom,
+        yearTo: yearTo,
+        sort: sort,
         query: "",
         page: 1,
         limit: Number.parseInt(form.dataset.limit, 10) || 12, // Default pagination value: 12
@@ -50,11 +63,24 @@ function initializeBookSearch(form) {
     };
 
     // Display page-supplied featured books when available.
-    const featuredBooks =
-        loadFeaturedBooks(form.dataset.featuredId);
+    const featuredBooks = loadFeaturedBooks(form.dataset.featuredId);
 
     if (featuredBooks.length > 0) {
         displayBooks(featuredBooks, state);
+    }
+
+    // Add listener for the Clear Filters button on an advanced form if the button exists
+    if (clearFilters) {
+        clearFilters.addEventListener("click", function () {
+
+            if (searchType) {searchType.value = "all";}
+
+            if (yearFrom) {yearFrom.value = "";}
+
+            if (yearTo) {yearTo.value = "";}
+
+            if (sort) {sort.value = "";}
+        });
     }
 
     // Handle searches submitted by button click or Enter
@@ -124,26 +150,10 @@ function loadFeaturedBooks(dataId) {
  * @param {Object} state
  */
 async function searchBooks(state) {
-    // loading message while API request occurs
-    showSearchMessage(
-        state.results,
-        "Searching..."
-    );
-    // hide pagination while loading occurs
-    state.pagination.hidden = true;
+    showSearchMessage(state.results, "Searching..."); // loading message while API request occurs
+    state.pagination.hidden = true; // hide pagination until search finishes
 
-    /*
-     * Limit the user's search to title and author fields rather than
-     * performing Open's Library's much broader general keyword search.
-     * Without this limit, searches can take upwards of 10+ seconds.
-     */
-    const escapedQuery = escapeSearchQuery(state.query);
-    const searchQuery =
-        'title:"' +
-        escapedQuery +
-        '" OR author:"' +
-        escapedQuery +
-        '"';
+    const searchQuery = buildSearchQuery(state);
 
     // Request only the Open Library fields MyShelf currently needs.
     const params = new URLSearchParams({
@@ -154,9 +164,14 @@ async function searchBooks(state) {
         lang: "en"
     });
 
+    // Only use sort value in an advance search that sets the sort away from the default relevance sort
+    if (state.sort && state.sort.value !== "") {
+        params.set("sort", state.sort.value);
+    }
+
     // Attempt network/API operation, display caught error if failed
     try {
-        // turns URLSearchParams into an actual URL query string and awaits response
+        // turns URLSearchParams into a URL query string and awaits response
         const response = await fetch(
             "https://openlibrary.org/search.json?" +
             params.toString()
@@ -164,10 +179,7 @@ async function searchBooks(state) {
 
         // HTTP failure check; needed because fetch() does not treat HTTP error responses as exceptions automatically.
         if (!response.ok) {
-            throw new Error(
-                "Open Library returned status " +
-                response.status
-            );
+            throw new Error("Open Library returned status " + response.status);
         }
         //convert response to json object
         const data = await response.json();
@@ -182,6 +194,8 @@ async function searchBooks(state) {
             0
         );
 
+        updateSearchResultCount(state, totalResults);
+
         displayBooks(books, state);
 
         displayPagination(state, totalResults);
@@ -189,11 +203,94 @@ async function searchBooks(state) {
     } catch (error) {
         console.error("Open Library search failed:", error);
 
-        showSearchMessage(
-            state.results,
-            "Books could not be loaded. Please try again."
-        );
+        showSearchMessage(state.results, "Books could not be loaded. Please try again.");
     }
+}
+
+/**
+ * Builds the Open Library query from the current search settings
+ *
+ * @param {Object} state - Current search component state and settings.
+ * @returns {string}
+ */
+function buildSearchQuery(state) {
+    const escapedQuery = escapeSearchQuery(state.query);
+
+    let searchQuery;
+
+    const searchType = state.searchType ? state.searchType.value : "title-author";
+
+    switch (searchType) {
+
+        case "all":
+            searchQuery = escapedQuery;
+            break;
+
+        case "title":
+            searchQuery = 'title:"' + escapedQuery + '"';
+            break;
+
+        case "author":
+            searchQuery = 'author:"' + escapedQuery + '"';
+            break;
+
+        case "subject":
+            searchQuery = 'subject:"' + escapedQuery + '"';
+            break;
+
+        case "isbn":
+            searchQuery = 'isbn:"' + escapedQuery + '"';
+            break;
+
+        default:
+            // Homepage default: search titles and authors.
+            searchQuery =
+                'title:"' + escapedQuery +
+                '" OR author:"' + escapedQuery + '"';
+    }
+
+    const yearFrom =
+        state.yearFrom && state.yearFrom.value !== ""
+            ? state.yearFrom.value
+            : "*";
+
+    const yearTo =
+        state.yearTo && state.yearTo.value !== ""
+            ? state.yearTo.value
+            : "*";
+
+    if (yearFrom !== "*" || yearTo !== "*") {
+        searchQuery =
+            "(" + searchQuery + ")" +
+            " AND first_publish_year:[" +
+            yearFrom +
+            " TO " +
+            yearTo +
+            "]";
+    }
+
+    return searchQuery;
+}
+
+/**
+ * Displays the total number of results returned by the search.
+ *
+ * @param {Object} state
+ * @param {number} totalResults
+ */
+function updateSearchResultCount(state, totalResults) {
+    if (!state.count) {
+        return;
+    }
+
+    const resultWord = totalResults === 1 ? "result" : "results";
+
+    state.count.textContent =
+        totalResults.toLocaleString() + " " +
+        resultWord + ' for "' +
+        state.query + '"';
+
+    state.count.hidden = false;
 }
 
 
@@ -216,9 +313,7 @@ function displayBooks(books, state) {
     }
 
     books.forEach(function (book) {
-        state.results.appendChild(
-            createBookCard(book, state.isLoggedIn)
-        );
+        state.results.appendChild(createBookCard(book, state.isLoggedIn));
     });
 }
 
@@ -536,8 +631,7 @@ function displayPagination(state, totalResults) {
 // ============================================================
 
 /**
- * Escapes characters that could interfere with the quoted
- * title and author search.
+ * Escapes characters that could interfere with the quoted search.
  *
  * @param {string} query
  * @returns {string}
@@ -555,8 +649,7 @@ function escapeSearchQuery(query) {
  * @returns {string}
  */
 function normalizeWorkKey(key) {
-    // Essentially, just ensures all work keys of in the format of:
-    // /works/OL893414W, or similar
+    // Ensures all work keys are in the format of /works/OL893414W, or similar
     if (!key) {
         return "";
     }
@@ -569,7 +662,7 @@ function normalizeWorkKey(key) {
 }
 
 /**
- * Replaces the results area with a short status message, such as Searching...
+ * Replaces the results area with a status message, such as Searching...
  *
  * @param {HTMLElement} results
  * @param {string} message
