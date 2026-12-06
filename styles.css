@@ -211,6 +211,29 @@ body {
     border-radius: 6px;
 }
 
+.search-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    margin: 1.5rem auto 2.5rem;
+}
+
+.search-pagination[hidden] {
+    display: none;
+}
+
+.search-pagination button {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+.search-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
 
 /* ==================================================
    Library Page
