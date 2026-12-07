@@ -5,7 +5,6 @@ declare(strict_types=1);
 /**
  * Manages database connections and test data for integration tests.
  */
-
 final class TestDatabase
 {
     /**

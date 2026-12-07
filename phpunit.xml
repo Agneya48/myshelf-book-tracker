@@ -10,7 +10,6 @@
             <directory>tests/Integration</directory>
         </testsuite>
     </testsuites>
-
     <php>
         <env name="MYSHELF_ENV" value="testing" force="true"/>
     </php>
