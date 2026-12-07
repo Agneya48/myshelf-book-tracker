@@ -4,3 +4,8 @@ config/database_uc.php
 
 # PhpStorm project settings
 .idea/
+
+# Testing packages and cache
+/vendor/
+/.phpunit.cache/
+/.phpunit.result.cache
