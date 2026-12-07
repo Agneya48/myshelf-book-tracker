@@ -1,6 +1,7 @@
 # Local database credentials
 config/database.php
 config/database_uc.php
+config/database_test.php
 
 # PhpStorm project settings
 .idea/

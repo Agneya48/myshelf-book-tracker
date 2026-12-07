@@ -8,7 +8,25 @@
  * connection is used across all pages.
  */
 
-$config = require __DIR__ . '/../config/database.php';
+// Select the database configuration based on the environment.
+// Default to normal development unless testing is explicitly enabled.
+$environment = getenv('MYSHELF_ENV') ?: 'development';
+
+if ($environment === 'testing') {
+    $configFile = 'database_test.php';
+} elseif ($environment === 'development') {
+    $configFile = 'database.php';
+} else {
+    throw new RuntimeException('Unknown MyShelf environment.');
+}
+
+// Load the selected configuration file.
+$config = require __DIR__ . '/../config/' . $configFile;
+
+// Prevent tests from accidentally targeting the development database.
+if ($environment === 'testing' && $config['dbname'] !== 'myshelf_test') {
+    throw new RuntimeException('Automated tests must connect to myshelf_test.');
+}
 
 $dsn = 'mysql:host=' . $config['host']
     . ';dbname=' . $config['dbname']

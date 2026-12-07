@@ -1,8 +1,8 @@
 <?php
 
 /**
- *  Configure the database credentials to match your specific database
- *  and rename "database.php"
+ *  Configure the database credentials to match your specific database and rename
+ * or copy to "database.php"
  */
 
 return [
