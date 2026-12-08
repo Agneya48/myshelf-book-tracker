@@ -1,7 +1,8 @@
-# Local database credentials
+# Local or Hosted database credentials
 config/database.php
 config/database_uc.php
 config/database_test.php
+config/database_x10.php
 
 # Hosting-specific session settings
 config/session.php
