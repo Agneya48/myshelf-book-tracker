@@ -760,6 +760,23 @@ body {
 }
 
 
+/* Hide spinner arrows on publication year fields. */
+.book-search-year-from,
+.book-search-year-to {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.book-search-year-from::-webkit-inner-spin-button,
+.book-search-year-from::-webkit-outer-spin-button,
+.book-search-year-to::-webkit-inner-spin-button,
+.book-search-year-to::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+
+
 /* ==================================================
    Footer
    ================================================== */
