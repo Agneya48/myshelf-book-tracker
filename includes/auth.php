@@ -8,8 +8,37 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Load optional session settings for the current hosting environment.
+    // These help avoid cookie conflicts and session permission issues on shared hosting. *cough* cPanel *cough*
+    $configPath = __DIR__ . '/../config/session.php';
+    $config = is_file($configPath) ? require $configPath : [];
+
+    // Give MyShelf its own session cookie instead of the default PHPSESSID.
+    session_name($config['name'] ?? 'MYSHELF');
+
+    // Configure secure session cookies, with an optional custom URL path.
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => $config['cookie_path'] ?? '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
+    // Use private session storage when configured; otherwise use PHP's defaults.
+    if (!empty($config['save_path'])) {
+        session_save_path($config['save_path']);
+
+        // Keep inactive sessions for up to two hours before cleanup.
+        // Give PHP a 1% chance to clean up expired session files per request.
+        ini_set('session.gc_maxlifetime', '7200');
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+    }
+
     session_start();
 }
+
 
 /**
  * Checks whether a user is logged in.

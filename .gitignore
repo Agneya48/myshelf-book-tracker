@@ -3,6 +3,10 @@ config/database.php
 config/database_uc.php
 config/database_test.php
 
+# Hosting-specific session settings
+config/session.php
+config/session_uc.php
+
 # PhpStorm project settings
 .idea/
 
