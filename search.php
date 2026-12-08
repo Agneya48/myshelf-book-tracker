@@ -125,7 +125,7 @@ require_once __DIR__ . '/includes/auth.php';
         </form>
 
         <div class="search-results-header">
-            <h2 id="search-results-heading">Search Results</h2>
+            <h2 id="search-results-heading"></h2>
 
             <p id="search-result-count"
                class="search-result-count"
