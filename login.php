@@ -135,10 +135,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="register.php">Create an account</a>
             </p>
 
-            <p class="dev-link">
-                Development preview:
-                <a href="logout.php">Logout page</a>
-            </p>
         </div>
     </section>
 </main>
