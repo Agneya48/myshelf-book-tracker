@@ -1,0 +1,54 @@
+
+# MyShelf deployment archive exclusions
+# Files marked export-ignore are omitted by git archive.
+
+
+# GitHub workflows and IDE settings
+/.github export-ignore
+/.github/** export-ignore
+/.idea export-ignore
+/.idea/** export-ignore
+
+
+# Database setup and seed scripts
+/database export-ignore
+/database/** export-ignore
+
+
+# Automated tests and PHPUnit resources
+/tests export-ignore
+/tests/** export-ignore
+/phpunit.xml export-ignore
+/.phpunit.cache export-ignore
+/.phpunit.cache/** export-ignore
+/.phpunit.result.cache export-ignore
+
+
+# Composer dependencies and configuration
+/vendor export-ignore
+/vendor/** export-ignore
+/composer.json export-ignore
+/composer.lock export-ignore
+
+
+# Environment-specific database credentials
+/config/database.php export-ignore
+/config/database_uc.php export-ignore
+/config/database_x10.php export-ignore
+/config/database_test.php export-ignore
+
+
+# Environment-specific session settings
+/config/session.php export-ignore
+/config/session_uc.php export-ignore
+
+
+# Configuration templates
+/config/database.example.php export-ignore
+/config/database_test.example.php export-ignore
+/config/session.example.php export-ignore
+
+
+# Git configuration files
+/.gitignore export-ignore
+/.gitattributes export-ignore
