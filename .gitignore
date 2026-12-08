@@ -15,3 +15,6 @@ config/session_uc.php
 /vendor/
 /.phpunit.cache/
 /.phpunit.result.cache
+
+# .gitattributes - used for cleaner archives from local, but shouldn't be on github
+/.gitattributes
