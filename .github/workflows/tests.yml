@@ -1,0 +1,89 @@
+name: PHP Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-24.04
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: myshelf_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, mbstring, xml
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare test database
+        run: |
+          mysql -h 127.0.0.1 -u root -proot myshelf_test < database/schema.sql
+          mysql -h 127.0.0.1 -u root -proot myshelf_test < database/seed.sql
+
+          mysql -h 127.0.0.1 -u root -proot -e "
+            CREATE USER 'myshelf_test_user'@'%' IDENTIFIED BY 'ci_test_password';
+            GRANT SELECT, INSERT, UPDATE, DELETE
+            ON myshelf_test.*
+            TO 'myshelf_test_user'@'%';
+          "
+
+      - name: Create test database configuration
+        run: |
+          cat > config/database_test.php <<'PHP'
+          <?php
+
+          return [
+              'host' => '127.0.0.1',
+              'dbname' => 'myshelf_test',
+              'username' => 'myshelf_test_user',
+              'password' => 'ci_test_password',
+              'charset' => 'utf8mb4'
+          ];
+          PHP
+
+      - name: Start PHP testing server
+        run: |
+          MYSHELF_ENV=testing php -S 127.0.0.1:8001 -t . > /tmp/php-server.log 2>&1 &
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8001/login.php; then
+              exit 0
+            fi
+            sleep 1
+          done
+
+          cat /tmp/php-server.log
+          exit 1
+
+      - name: Run PHPUnit tests
+        run: composer test
+
+      - name: Show server log if tests fail
+        if: failure()
+        run: cat /tmp/php-server.log || true

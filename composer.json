@@ -20,5 +20,8 @@
         "platform": {
             "php": "8.4.27"
         }
+    },
+    "scripts": {
+        "test": "@php vendor/bin/phpunit"
     }
 }

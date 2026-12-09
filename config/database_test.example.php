@@ -7,8 +7,8 @@
  * Copy to database_test.php and configure your MySQL credentials.
  *
  * For GitHub Actions:
- * The workflow copies this file automatically and supplies
- * credentials through environment variables.
+ * The workflow will create it's own database_test.php with its own
+ * CI credentials, so this example file is not used.
  */
 
 return [
