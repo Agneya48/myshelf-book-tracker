@@ -9,6 +9,7 @@ declare(strict_types=1);
 use GuzzleHttp\Client;
 use GuzzleHttp\Cookie\CookieJar;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use Psr\Http\Message\ResponseInterface;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
@@ -17,6 +18,7 @@ final class AddBookTest extends IntegrationTestCase
 {
     private const string SAMPLE_BOOK_KEY = '/works/TEST_ADD_BOOK_001';
 
+    #[TestDox('Adding a new book creates a catalog record and personal library entry with default settings')]
     public function testUserCanAddNewBook(): void
     {
         $client = $this->newClient();
@@ -88,6 +90,7 @@ final class AddBookTest extends IntegrationTestCase
         $this->assertSame(10, (int) $this->pdo->query('SELECT COUNT(*) FROM user_books')->fetchColumn());
     }
 
+    #[TestDox('Two users can add the same book without duplicating its shared catalog record')]
     public function testTwoUsersCanAddTheSameBook(): void
     {
         $alex = $this->newClient();
@@ -204,8 +207,9 @@ final class AddBookTest extends IntegrationTestCase
         $this->assertSame($status, $response->getStatusCode());
         $this->assertStringStartsWith('application/json', $response->getHeaderLine('Content-Type'));
 
+        // json_decode() set to throw on error so failures clearly return error instead of a quieter null
         $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertIsArray($data);
+        $this->assertIsArray($data); // Make sure returned data is in the expected array structure
 
         return $data;
     }
