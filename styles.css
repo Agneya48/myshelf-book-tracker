@@ -704,6 +704,17 @@ body {
     margin-top: 1.25rem;
 }
 
+/*eg. Title, Author, Subject, ISBN
+repeat set to 2 means two fields per row*/
+.search-metadata-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/*eg. Published From, Published To, Sort By, 3 fields in one row */
+.search-range-sort-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .search-filters .form-group {
     display: flex;
     flex-direction: column;
