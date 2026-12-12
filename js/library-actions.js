@@ -159,3 +159,24 @@ document.addEventListener("submit", function (event) {
         event.preventDefault();
     }
 });
+
+// ============================================================
+// Scrollable Library Notes
+// ============================================================
+
+/**
+ * Enables keyboard focus only for notes that require scrolling.
+ */
+function updateScrollableNotes() {
+    document.querySelectorAll(".library-notes p").forEach(note => {
+        if (note.scrollHeight > note.clientHeight) {
+            note.tabIndex = 0;
+        } else {
+            note.removeAttribute("tabindex");
+        }
+    });
+}
+
+updateScrollableNotes();
+
+window.addEventListener("resize", updateScrollableNotes);
