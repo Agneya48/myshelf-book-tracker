@@ -32,7 +32,11 @@ function initializeBookSearch(form) {
     const count = document.getElementById(form.dataset.countId);
 
     // Advanced search controls are optional because the homepage uses a simpler version of the search component.
-    const searchType = form.querySelector(".book-search-type");
+    const isAdvanced = form.classList.contains("advanced-book-search");
+    const titleInput = form.querySelector(".book-search-title");
+    const authorInput = form.querySelector(".book-search-author");
+    const subjectInput = form.querySelector(".book-search-subject");
+    const isbnInput = form.querySelector(".book-search-isbn");
     const yearFrom = form.querySelector(".book-search-year-from");
     const yearTo = form.querySelector(".book-search-year-to");
     const sort = form.querySelector(".book-search-sort");
@@ -51,11 +55,9 @@ function initializeBookSearch(form) {
         pagination: pagination,
         heading: heading,
         count: count,
-        searchType: searchType,
-        yearFrom: yearFrom,
-        yearTo: yearTo,
-        sort: sort,
+        isAdvanced: isAdvanced,
         query: "",
+        filters: {}, // stores submitted search criteria, can be none or several
         page: 1,
         limit: Number.parseInt(form.dataset.limit, 10) || 12, // Default pagination value: 12
         maxPages: Number.parseInt(form.dataset.maxPages, 10) || 25, // Default max pages: 25
@@ -73,28 +75,72 @@ function initializeBookSearch(form) {
     if (clearFilters) {
         clearFilters.addEventListener("click", function () {
 
-            if (searchType) {searchType.value = "all";}
-
+            for (const field of [titleInput, authorInput, subjectInput, isbnInput]) {
+                if (field) {field.value = "";}
+            }
             if (yearFrom) {yearFrom.value = "";}
-
             if (yearTo) {yearTo.value = "";}
-
             if (sort) {sort.value = "";}
         });
     }
 
-    // Handle searches submitted by button click or Enter
+    // Event listener for Search fields, works for both standard search and advanced search
     form.addEventListener("submit", function (event) {
         event.preventDefault();
 
         const query = input.value.trim();
 
-        if (query === "") {
+        // Advanced search form fields, default to blank
+        const filters = {
+            title: titleInput?.value.trim() || "",
+            author: authorInput?.value.trim() || "",
+            subject: subjectInput?.value.trim() || "",
+            isbn: isbnInput?.value.trim() || "",
+            yearFrom: yearFrom?.value || "",
+            yearTo: yearTo?.value || "",
+            sort: sort?.value || ""
+        };
+
+
+        const hasAdvancedFilters = isAdvanced && (
+            filters.title !== "" ||
+            filters.author !== "" ||
+            filters.subject !== "" ||
+            filters.isbn !== "" ||
+            filters.yearFrom !== "" ||
+            filters.yearTo !== ""
+        );
+
+        if (query === "" && !hasAdvancedFilters) {
+            if (isAdvanced) {
+                showSearchMessage(results, "Enter at least one search term or year.");
+                pagination.hidden = true;
+
+                if (count) {
+                    count.hidden = true;
+                }
+            }
+
             return;
         }
 
-        // Every new search begins on page 1.
+
+        // Make sure the year range is valid.
+        if (filters.yearFrom && filters.yearTo &&
+            Number(filters.yearFrom) > Number(filters.yearTo)) {
+
+            showSearchMessage(results, "The starting year cannot be after the ending year.");
+
+            pagination.hidden = true;
+
+            if (count) {count.hidden = true;}
+
+            return;
+        }
+
+        // Save the submitted criteria for pagination.
         state.query = query;
+        state.filters = filters;
         state.page = 1;
 
         if (state.heading) {
@@ -102,7 +148,9 @@ function initializeBookSearch(form) {
         }
 
         searchBooks(state);
+
     });
+
 }
 
 
@@ -153,21 +201,7 @@ async function searchBooks(state) {
     showSearchMessage(state.results, "Searching..."); // loading message while API request occurs
     state.pagination.hidden = true; // hide pagination until search finishes
 
-    const searchQuery = buildSearchQuery(state);
-
-    // Request only the Open Library fields MyShelf currently needs.
-    const params = new URLSearchParams({
-        q: searchQuery,
-        fields: "key,title,author_name,cover_i,first_publish_year",
-        page: String(state.page),
-        limit: String(state.limit),
-        lang: "en"
-    });
-
-    // Only use sort value in an advance search that sets the sort away from the default relevance sort
-    if (state.sort && state.sort.value !== "") {
-        params.set("sort", state.sort.value);
-    }
+    const params = buildSearchParams(state);
 
     // Attempt network/API operation, display caught error if failed
     try {
@@ -200,6 +234,13 @@ async function searchBooks(state) {
 
         displayPagination(state, totalResults);
 
+        // Scroll to the results once the book cards have been rendered.
+        if (state.isAdvanced && state.heading) {
+            requestAnimationFrame(() => {
+                state.heading.scrollIntoView({behavior: "smooth", block: "start"});
+            });
+        }
+
     } catch (error) {
         console.error("Open Library search failed:", error);
 
@@ -208,90 +249,121 @@ async function searchBooks(state) {
 }
 
 /**
- * Builds the Open Library query from the current search settings
+ * Builds the Open Library API search parameters from the current search settings
  *
  * @param {Object} state - Current search component state and settings.
- * @returns {string}
+ * @returns URLSearchParams
  */
-function buildSearchQuery(state) {
-    const escapedQuery = escapeSearchQuery(state.query);
+function buildSearchParams(state) {
+    const params = new URLSearchParams({
+        fields: "key,title,author_name,cover_i,first_publish_year",
+        page: String(state.page),
+        limit: String(state.limit),
+        lang: "en"
+    });
 
-    let searchQuery;
+    // Preserve the homepage's original title-or-author search.
+    if (!state.isAdvanced) {
+        const query = escapeSearchQuery(state.query);
 
-    const searchType = state.searchType ? state.searchType.value : "title-author";
+        params.set(
+            "q",
+            `title:"${query}" OR author:"${query}"`
+        );
 
-    switch (searchType) {
-
-        case "all":
-            searchQuery = escapedQuery;
-            break;
-
-        case "title":
-            searchQuery = 'title:"' + escapedQuery + '"';
-            break;
-
-        case "author":
-            searchQuery = 'author:"' + escapedQuery + '"';
-            break;
-
-        case "subject":
-            searchQuery = 'subject:"' + escapedQuery + '"';
-            break;
-
-        case "isbn":
-            searchQuery = 'isbn:"' + escapedQuery + '"';
-            break;
-
-        default:
-            // Homepage default: search titles and authors.
-            searchQuery =
-                'title:"' + escapedQuery +
-                '" OR author:"' + escapedQuery + '"';
+        return params;
     }
 
-    const yearFrom =
-        state.yearFrom && state.yearFrom.value !== ""
-            ? state.yearFrom.value
-            : "*";
-
-    const yearTo =
-        state.yearTo && state.yearTo.value !== ""
-            ? state.yearTo.value
-            : "*";
-
-    if (yearFrom !== "*" || yearTo !== "*") {
-        searchQuery =
-            "(" + searchQuery + ")" +
-            " AND first_publish_year:[" +
-            yearFrom +
-            " TO " +
-            yearTo +
-            "]";
+    // Advanced search: general keywords.
+    if (state.query !== "") {
+        params.set("q", state.query);
     }
 
-    return searchQuery;
+    // Advanced search: individual metadata fields.
+    const filters = state.filters;
+
+    for (const field of ["title", "author", "subject", "isbn"]) {
+        if (filters[field] !== "") {
+            params.set(field, filters[field]);
+        }
+    }
+
+    // Publication-year ranges require Open Library query syntax.
+    if (filters.yearFrom || filters.yearTo) {
+        const from = filters.yearFrom || "*";
+        const to = filters.yearTo || "*";
+
+        const yearRange = `first_publish_year:[${from} TO ${to}]`;
+        const keywords = params.get("q");
+
+        params.set(
+            "q",
+            keywords ? `${keywords} ${yearRange}` : yearRange
+        );
+    }
+
+    if (filters.sort !== "") {
+        params.set("sort", filters.sort);
+    }
+
+    return params;
 }
+
+
 
 /**
  * Displays the total number of results returned by the search.
  *
+ * Now with fancy customization based on chosen advanced search criteria
+ *
  * @param {Object} state
  * @param {number} totalResults
  */
+
 function updateSearchResultCount(state, totalResults) {
     if (!state.count) {
         return;
     }
 
     const resultWord = totalResults === 1 ? "result" : "results";
+    const criteria = [];
+
+    if (state.query !== "") {
+        criteria.push('Keywords: "' + state.query + '"');
+    }
+
+    if (state.isAdvanced) {
+        const fields = {
+            title: "Title",
+            author: "Author",
+            subject: "Subject",
+            isbn: "ISBN"
+        };
+
+        for (const [field, label] of Object.entries(fields)) {
+            const value = state.filters[field];
+
+            if (value) {criteria.push(label + ': "' + value + '"');}
+        }
+
+        const yearFrom = state.filters.yearFrom;
+        const yearTo = state.filters.yearTo;
+
+        if (yearFrom || yearTo) {
+            criteria.push("Years: " + (yearFrom || "*") + "–" + (yearTo || "*"));
+        }
+    }
+
+    // If multiple criteria, join with a comma and space, otherwise leave blank
+    const searchDescription = criteria.length > 0 ? " for " + criteria.join(", ") : "";
 
     state.count.textContent =
         totalResults.toLocaleString() + " " +
-        resultWord + ' for "' +
-        state.query + '"';
+        resultWord + searchDescription;
 
     state.count.hidden = false;
 }
+
 
 
 // ============================================================

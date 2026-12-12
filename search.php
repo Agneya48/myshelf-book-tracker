@@ -52,8 +52,7 @@ require_once __DIR__ . '/includes/auth.php';
                 <input type="search"
                        class="book-search-input"
                        placeholder="Search by keywords (optional)"
-                       aria-label="Search book keywords"
-                       required>
+                       aria-label="Search book keywords">
 
                 <button type="submit">Search</button>
 
